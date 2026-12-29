@@ -1,0 +1,217 @@
+:root {
+  color-scheme: light dark;
+  --page: #f3f4f6;
+  --card: #ffffff;
+  --text: #1a1d21;
+  --quiet: #5b6470;
+  --line: #c3c9d1;
+  --accent: #1f5fd0;
+  --on-accent: #ffffff;
+  --error: #a52222;
+  --error-page: #fbeaea;
+  --good: #1f9d55;
+  --slow: #e07b00;
+  --lost: #d12f2f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14171b;
+    --card: #1e2329;
+    --text: #edf0f3;
+    --quiet: #a3adb8;
+    --line: #46505b;
+    --accent: #6ea0ff;
+    --on-accent: #0d1420;
+    --error: #ffb4b4;
+    --error-page: #3a2022;
+    --good: #3ecf7c;
+    --slow: #ffa62b;
+    --lost: #ff5c5c;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.45 system-ui, sans-serif;
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 24px; font-weight: 600; }
+h2 { font-size: 20px; font-weight: 600; }
+
+input, button {
+  font: inherit;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+}
+input { width: 100%; padding: 0 14px; }
+button { padding: 0 16px; touch-action: manipulation; }
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+button:disabled { opacity: 0.6; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#signin {
+  height: 100%;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+#form { width: min(340px, 100%); display: grid; }
+#form h1 { margin-bottom: 24px; }
+#form label { margin-bottom: 6px; color: var(--quiet); font-size: 14px; }
+#form input { margin-bottom: 16px; }
+#form button { margin-top: 8px; }
+#password-row { position: relative; }
+#password-row input { padding-right: 76px; }
+#form #show {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
+}
+.message {
+  display: grid;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--error-page);
+  color: var(--error);
+}
+
+/* visible-area.js keeps this over the part of the page that can be seen. */
+#desktop { position: fixed; inset: 0; display: flex; flex-direction: column; background: #000; }
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }
+#screen { position: absolute; top: 0; left: 0; }
+#reconnecting { position: absolute; inset: 0; display: grid; place-items: center; color: #c9d1da; }
+
+/* The phone's keyboard types into the text area. It must be on the page, but not seen. */
+#typing-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+#typing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+}
+/* When the keyboard didn't open from the button, tapping a text area directly always opens it. */
+#typing-bar.stuck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: 52px;
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+/* Says what a touch does now, after switching between touch and mouse. */
+#hint {
+  position: absolute;
+  inset: 12px 12px auto;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgb(20 23 27 / 0.9);
+  color: #edf0f3;
+  font-size: 15px;
+  pointer-events: none;
+}
+#hint:empty { display: none; }
+
+#arrow { position: fixed; top: 0; left: 0; pointer-events: none; fill: #000; stroke: #fff; stroke-width: 1.5; }
+
+/* A pinch here would zoom the page itself, and could then not be undone on the desktop. */
+#toolbar, #toolbar button { touch-action: none; }
+#toolbar {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding: 6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+    calc(6px + env(safe-area-inset-left));
+  background: var(--page);
+}
+#toolbar button { min-height: 44px; padding: 0; font-size: 15px; user-select: none; -webkit-user-select: none; }
+#keys, #mouse, #signal { grid-column: span 2; }
+
+#signal { display: flex; align-items: center; justify-content: center; gap: 0 6px; font-size: 14px; }
+#signal-level { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+#signal-level::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--signal, var(--quiet)); }
+#signal[data-level="good"] { --signal: var(--good); }
+#signal[data-level="slow"] { --signal: var(--slow); }
+#signal[data-level="lost"] { --signal: var(--lost); }
+#signal-time { color: var(--quiet); font-variant-numeric: tabular-nums; }
+#toolbar button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+/* On a turned phone, one row leaves more room for the picture. */
+@media (min-width: 640px) {
+  #toolbar { grid-template-columns: repeat(16, 1fr); }
+  #toolbar button { font-size: 13px; }
+  #mouse, #signal { grid-column: span 1; }
+  .touch #signal { flex-direction: column; font-size: 12px; line-height: 1.3; }
+  .touch #signal-level { gap: 4px; }
+}
+@media (min-width: 640px) and (max-width: 820px) {
+  #toolbar button { font-size: 12px; }
+}
+/* Without a touchscreen, only the signal and Quit are needed. Some phones claim to have a mouse, so don't ask that. */
+body:not(.touch) #toolbar { display: flex; justify-content: flex-end; gap: 14px; padding: 4px; }
+body:not(.touch) #toolbar button { min-height: 32px; padding: 0 16px; }
+body:not(.touch) #toolbar button:not(#quit) { display: none; }
+body:not(.touch) #signal { order: -1; }
+
+body[data-view="signin"] #desktop,
+body[data-view="desktop"] #signin { display: none; }
+
+#notice {
+  width: min(340px, 100vw - 48px);
+  gap: 12px;
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+}
+#notice[open] { display: grid; }
+#notice::backdrop { background: rgb(0 0 0 / 0.55); }
+#notice p { margin-bottom: 8px; color: var(--quiet); }
